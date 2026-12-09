@@ -1,0 +1,101 @@
+NOTE: Instead of storing everything in a models.py file I seperated the files for easier readability. I understand if this is against the requirements and I get docked points for it.
+
+Purpose:
+
+Make a text adventure game built off of my previous Python 1 project but use CustomTkinter for the GUI
+and incorporate a SQLite database. Just like the last project I would like the player to be able to see
+what is happening in the rooms and make choices (commands) based on the provided information.
+
+This time around I would like worldFlags (picking up items, etc.) to trigger different effects into the game
+and this time around also add a very simple combat sequence with enemies.
+
+Depending on the size will incorporate the SQLite database with either the map system or a save file.
+
+
+Planning:
+
+Nouns:
+    Player, Health, Inventory, Location, Description, Items, Chest, Enemy, commands
+
+Verbs:
+    Move player (north/south/east/west), Look (Display room info), take item, open chest, attack enemy, update UI
+
+(Decided to run with a save state / load state with SQLite database)
+
+Defining Diagram:
+
+Input:
+    1.) Save Database to game.db file
+    2.) user inputs a command
+    3.) User clicks the reset game button
+
+Processing:
+    1.) Load user stats, inventory and location state
+    2.) Validate command against logic and display/calculate information to output
+    3.) Wipe out game.db file and reference default values in db.py game state
+
+Output:
+    1.) Location description, health bar and Inventory
+    2.) Update text, health bars and inventory
+    3.) Resets the game GUI back to starting area and other UI elements.
+
+
+START
+    LOAD saved player and map state from database
+    INITIALIZE GUI window, sidebar stats, and starting room description
+
+    WHILE application window is open:
+        WAIT for user to enter a command or click Reset
+
+        IF user clicks Reset AND confirms:
+            RESET database, player stats, and map to default
+            REFRESH UI displays
+        
+        ELSE IF user submits a text command:
+            SPLIT command into action and target
+            IF action is "look":
+                DISPLAY current room description
+            ELSE IF action is "take":
+                IF item is in room:
+                    MOVE item to player inventory and SAVE game
+                ELSE:
+                    DISPLAY "That item is not here."
+            ELSE IF action is "open":
+                IF chest is revealed AND player has key:
+                    OPEN chest and SAVE game
+                ELSE:
+                    DISPLAY locked/missing message
+            ELSE IF action is "attack":
+                RUN combat round, UPDATE player/enemy health bars, and SAVE game
+            ELSE IF action is a direction:
+                IF exit exists:
+                    MOVE player to new room, HIDE enemy bar, and SAVE game
+                ELSE:
+                    DISPLAY "You cannot go that way."
+            ELSE:
+                DISPLAY valid command hints
+
+    ON window close:
+        SAVE current game state to database
+END
+
+
+Test Plans:
+
+Validate movement:
+
+        Input: North or new
+        Expected Output: User moves to a room to the north, if theres no room to the north
+        display that, otherwise move forward to the displayed room.
+
+        Input: User picks up item
+        Expected Output: Removes the item from the room object and adds it to the sidebar inventory
+        also refreshes the UI
+
+        Input: User inputs attack to engage in combat
+        Expected Output: Enemy healthbar and name appears in the GUI and will displays 
+        the enemy attacking with values as well as the user's attack values.
+
+        Input: User picks up rusty steel sword
+        Expected Output: Inventory updates and attack value range of the user increases by 5 for combat while item
+        is in inventory.

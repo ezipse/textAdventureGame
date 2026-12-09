@@ -6,6 +6,7 @@ Text Adventure Game
 Prerequisites:
 
 Python 3 (Python 3.10+ recommended)
+
 Customtkinter library
 ```
 pip install customtkinter
